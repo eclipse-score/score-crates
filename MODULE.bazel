@@ -16,8 +16,15 @@ module(
 )
 
 bazel_dep(name = "platforms", version = "1.1.0")
+bazel_dep(name = "score_bazel_platforms", version = "1.3.0")
+git_override(
+    module_name = "score_bazel_platforms",
+    commit = "dce6b79a9b0ca114fe59106ab103c71e4d37e139",
+    remote = "https://github.com/eclipse-score/bazel_platforms.git",
+)
+
 bazel_dep(name = "bazel_skylib", version = "1.9.2")
-bazel_dep(name = "rules_rust", version = "0.68.1-score")
+bazel_dep(name = "rules_rust", version = "0.75.0")
 
 bazel_dep(name = "score_toolchains_rust", version = "0.10.0", dev_dependency = True)
 bazel_dep(name = "score_bazel_cpp_toolchains", version = "0.5.4", dev_dependency = True)
@@ -520,14 +527,17 @@ crate.spec(
     package = "zeroize",
     version = "1.8.2",
 )
+crate.render_config(
+    # Generated repositories do not inherit the caller's apparent-repository mapping.
+    # buildifier: disable=canonical-repository
+    platforms_template = "@@score_bazel_platforms+//rust:{triple}",
+)
 crate.from_specs(
     name = "crate_index",
     cargo_lockfile = "//:Cargo.lock",
-    # This shall not be here but rules_rust 0.61.0 or even 0.67.0 does not correct finds out that when we use out platform it shall append
-    # aarch64-unknown-nto-qnx710 or best aarch64-unknown-nto00 which is not fully supported in any rust_rules version for now (even if rustc 1.86.0 already supports it)
     lockfile = "//:Cargo.Bazel.lock",
     supported_platform_triples = [
-        "aarch64-unknown-nto-qnx710",  # This enables also QNX8 becasue OS and CPU for platform matches....
+        "aarch64-unknown-nto-qnx710",
         "x86_64-pc-nto-qnx710",
         "x86_64-unknown-linux-gnu",
         "x86_64-unknown-none",
@@ -540,7 +550,7 @@ crate_repo = use_extension("//extensions:crate.bzl", "crate_repo")
 use_repo(crate_repo, "score_crates_index")
 
 # TRLC dependency for requirements traceability
-bazel_dep(name = "trlc", version = "3.0.0", dev_dependency = True)
+bazel_dep(name = "trlc", version = "3.1.2", dev_dependency = True)
 
 # Lobster dependency for requirements traceability
 bazel_dep(name = "lobster", version = "1.0.4", dev_dependency = True)
@@ -556,7 +566,7 @@ bazel_dep(name = "rules_python", version = "1.9.0", dev_dependency = True)
 # This allows users to gradually upgrade to a newer version.
 bazel_dep(name = "score_docs_as_code", version = "8.7.0")
 bazel_dep(name = "score_process_description", version = "2.2.4")
-bazel_dep(name = "score_tooling", version = "1.3.1")
+bazel_dep(name = "score_tooling", version = "3.2.1")
 bazel_dep(name = "score_openssl", version = "0.2.1")
 
 register_toolchains(

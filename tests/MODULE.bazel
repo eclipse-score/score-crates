@@ -14,15 +14,22 @@
 # Consumer module that exercises the crate_repo extension of score_crates.
 module(name = "score_crates_consumer_tests")
 
-bazel_dep(name = "bazel_skylib", version = "1.9.0")
+bazel_dep(name = "bazel_skylib", version = "1.9.2")
 bazel_dep(name = "score_crates", version = "0.0.7")
 local_path_override(
     module_name = "score_crates",
     path = "..",
 )
 
+git_override(
+    module_name = "score_bazel_platforms",
+    commit = "dce6b79a9b0ca114fe59106ab103c71e4d37e139",
+    remote = "https://github.com/eclipse-score/bazel_platforms.git",
+)
+
 # Stand-in for the integrator's own crate repository; it only provides `pastey`.
 fake_crate_repo = use_repo_rule("//:fake_crate_repo.bzl", "fake_crate_repo")
+
 fake_crate_repo(
     name = "my_crates",
     crates = ["pastey"],
