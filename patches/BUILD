@@ -16,4 +16,5 @@ exports_files([
     "iceoryx2_bb_derive_macros_readme.patch",
     "openssl_sys_build_rs.patch",
     "qnx8_iceoryx2.patch",
+    "rules_rust_platforms_label.patch",
 ])
